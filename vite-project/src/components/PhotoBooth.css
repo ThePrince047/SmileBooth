@@ -1,0 +1,191 @@
+.booth-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+  padding: 2rem;
+  background: radial-gradient(circle at center, #111115 0%, #050505 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative background elements */
+.booth-container::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 60%);
+  filter: blur(60px);
+  z-index: 0;
+}
+
+.booth-container::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  right: -10%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 60%);
+  filter: blur(60px);
+  z-index: 0;
+}
+
+.booth-header {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 3rem;
+  z-index: 10;
+  text-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+}
+
+.booth-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  z-index: 10;
+  width: 100%;
+  max-width: 600px;
+}
+
+.glass-box {
+  background: rgba(20, 20, 25, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 3rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-box:hover {
+  transform: translateY(-5px);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.curtain-wrapper {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 4/3;
+  margin-bottom: 2rem;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+}
+
+.webcam-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5; /* Dimmed before entry */
+  filter: grayscale(100%) contrast(1.2);
+  transition: opacity 1s ease, filter 1s ease;
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, #831843, #be185d, #831843);
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+  transform-origin: top;
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+  z-index: 5;
+}
+
+.curtain.open {
+  transform: scaleY(0);
+}
+
+.coin-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.insert-text {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+  animation: pulse-glow 2s infinite alternate;
+}
+
+@keyframes pulse-glow {
+  0% { text-shadow: 0 0 10px rgba(255,255,255,0.2); opacity: 0.8; }
+  100% { text-shadow: 0 0 20px rgba(255,255,255,0.6), 0 0 40px var(--accent-glow); opacity: 1; }
+}
+
+.coin-btn {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  border: 2px solid #fef3c7;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  box-shadow: 
+    0 10px 25px rgba(217, 119, 6, 0.4),
+    inset 0 4px 10px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.coin-btn::after {
+  content: '₹';
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #78350f;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+}
+
+.coin-btn:hover {
+  transform: scale(1.1) translateY(-5px);
+  box-shadow: 
+    0 15px 35px rgba(217, 119, 6, 0.6),
+    inset 0 4px 10px rgba(255, 255, 255, 0.5);
+}
+
+.coin-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 5px 15px rgba(217, 119, 6, 0.4);
+}
+
+/* Dropping animation */
+.coin-btn.dropping {
+  animation: drop-coin 0.6s cubic-bezier(0.5, 0, 1, 1) forwards;
+}
+
+@keyframes drop-coin {
+  0% { transform: translateY(0) scale(1.1); opacity: 1; }
+  100% { transform: translateY(150px) scale(0.5); opacity: 0; }
+}
