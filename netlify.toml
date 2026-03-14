@@ -1,0 +1,15 @@
+[build]
+  # Tell Netlify that the actual app is in the vite-project folder
+  base = "vite-project"
+  
+  # The command to build the Vite app
+  command = "npm run build"
+  
+  # The folder that contains the built files (relative to the base folder)
+  publish = "dist"
+
+# Redirect all requests to index.html for React Router to work correctly (if you use it)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
