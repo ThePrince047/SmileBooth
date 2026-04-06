@@ -247,7 +247,7 @@ const PhotoStudio = ({ onExit }) => {
         <div className="webcam-wrapper" style={{ filter: selectedFilter.css }}>
           <Webcam
             ref={webcamRef}
-            audio={true}
+            audio={!!selectedGrid.isVideo}
             screenshotFormat="image/jpeg"
             videoConstraints={videoConstraints}
             className="webcam-view"
