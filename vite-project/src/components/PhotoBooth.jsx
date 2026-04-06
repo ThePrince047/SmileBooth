@@ -75,7 +75,19 @@ const PhotoBooth = () => {
           </motion.div>
         </motion.div>
       ) : (
-        <PhotoStudio key="studio" onExit={() => setShowStudio(false)} />
+        <motion.div 
+          key="studio-wrapper"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="studio-wrapper"
+        >
+          <PhotoStudio onExit={() => {
+            setShowStudio(false);
+            setCoinInserted(false);
+            setCurtainOpen(false);
+          }} />
+        </motion.div>
       )}
     </AnimatePresence>
   );

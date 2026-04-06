@@ -16,18 +16,20 @@ const cuteMessages = [
 
 const filters = [
   { name: "Normal", css: "none" },
-  { name: "Vintage", css: "contrast(1.1) sepia(0.4) hue-rotate(-15deg) saturate(1.2)" },
-  { name: "Cyberpunk", css: "contrast(1.2) saturate(1.8) hue-rotate(45deg) brightness(1.1)" },
-  { name: "B&W", css: "grayscale(1) contrast(1.2)" },
-  { name: "Soft Glow", css: "contrast(0.9) brightness(1.1) saturate(0.8) sepia(0.1)" },
-  { name: "Film", css: "contrast(1.3) saturate(0.7) sepia(0.2) brightness(0.9)" },
+  { name: "Polaroid", css: "contrast(1.1) brightness(1.1) saturate(1.2) sepia(0.2)" },
+  { name: "Dreamy", css: "brightness(1.1) contrast(0.9) saturate(1.1) blur(0.5px)" },
+  { name: "Noir", css: "grayscale(1) contrast(1.3) brightness(1.1)" },
+  { name: "Warm Glow", css: "sepia(0.3) saturate(1.3) contrast(1.1) brightness(1.05)" },
+  { name: "Cinematic", css: "saturate(0.8) hue-rotate(15deg) contrast(1.1) brightness(1.05)" },
+  { name: "Film", css: "contrast(1.2) saturate(0.8) sepia(0.15) brightness(0.95)" },
 ];
 
 const gridOptions = [
   { id: 'single', label: '1 Photo', count: 1 },
   { id: 'strip-3', label: '3 Photos', count: 3 },
   { id: 'strip-4', label: '4 Photos', count: 4 },
-  { id: 'grid-4', label: '2x2 Grid', count: 4 }
+  { id: 'grid-4', label: '2x2 Grid', count: 4 },
+  { id: 'video', label: 'Record Video', count: 1, isVideo: true }
 ];
 
 const PhotoStudio = ({ onExit }) => {
@@ -36,10 +38,13 @@ const PhotoStudio = ({ onExit }) => {
   const [selectedFilter, setSelectedFilter] = useState(filters[0]);
   const [photos, setPhotos] = useState([]);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [countdown, setCountdown] = useState(null);
   const [cuteMessage, setCuteMessage] = useState("");
   
   const webcamRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const reqIdRef = useRef(null);
 
   const videoConstraints = {
     width: 1920,
@@ -80,6 +85,61 @@ const PhotoStudio = ({ onExit }) => {
     await delay(1000);
   };
 
+  const startVideoRecording = () => {
+    setIsRecording(true);
+    setPhotos([]);
+
+    const video = webcamRef.current.video;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+
+    const stream = canvas.captureStream(30);
+
+    const audioTrack = video.srcObject?.getAudioTracks()[0];
+    if (audioTrack) {
+       stream.addTrack(audioTrack);
+    }
+
+    const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    mediaRecorderRef.current = mediaRecorder;
+    
+    const chunks = [];
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      cancelAnimationFrame(reqIdRef.current);
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      setPhotos([{ src: url, isVideo: true, filter: selectedFilter }]);
+      setIsRecording(false);
+      setStep('result');
+    };
+
+    const renderLoop = () => {
+      if (mediaRecorder.state === "recording") {
+        ctx.filter = selectedFilter.css;
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        reqIdRef.current = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    mediaRecorder.start();
+    renderLoop();
+  };
+
+  const stopVideoRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
   const startPhotoSequence = async () => {
     setIsCapturing(true);
     setPhotos([]);
@@ -106,13 +166,21 @@ const PhotoStudio = ({ onExit }) => {
   };
 
   const handleDownload = async () => {
+    if (selectedGrid.isVideo && photos.length > 0) {
+      const link = document.createElement("a");
+      link.href = photos[0].src;
+      link.download = `SmileStudio-Video-${Date.now()}.webm`;
+      link.click();
+      return;
+    }
+
     const frame = document.getElementById("advanced-photostrip-export");
     if (!frame) return;
 
-    // Use scale 3 for ultra high quality output
+    // Use scale 2 to prevent excessive memory usage while keeping high quality
     const canvas = await html2canvas(frame, { 
       useCORS: true, 
-      scale: 3,
+      scale: 2,
       backgroundColor: null 
     });
     
@@ -179,7 +247,7 @@ const PhotoStudio = ({ onExit }) => {
         <div className="webcam-wrapper" style={{ filter: selectedFilter.css }}>
           <Webcam
             ref={webcamRef}
-            audio={false}
+            audio={true}
             screenshotFormat="image/jpeg"
             videoConstraints={videoConstraints}
             className="webcam-view"
@@ -218,11 +286,15 @@ const PhotoStudio = ({ onExit }) => {
         </div>
 
         <button
-          className={`capture-btn ${isCapturing ? 'capturing' : ''}`}
-          onClick={startPhotoSequence}
+          className={`capture-btn ${isCapturing ? 'capturing' : ''} ${isRecording ? 'recording' : ''}`}
+          onClick={
+            selectedGrid.isVideo
+              ? (isRecording ? stopVideoRecording : startVideoRecording)
+              : startPhotoSequence
+          }
           disabled={isCapturing}
         >
-          <div className="capture-inner" />
+          <div className={`capture-inner ${isRecording ? 'recording-inner' : ''}`} />
         </button>
       </div>
     </motion.div>
@@ -244,21 +316,30 @@ const PhotoStudio = ({ onExit }) => {
           id="advanced-photostrip-export" 
           className={`print-container format-${selectedGrid.id}`}
         >
-          <div className="print-photos">
-            {photos.map((photo, idx) => (
-              <div className="print-photo-wrapper" key={idx}>
-                <img src={photo.src} alt={`snap-${idx}`} />
-              </div>
-            ))}
+          <div className="print-photos-container">
+            <div className="print-photos">
+              {photos.map((photo, idx) => (
+                <div className="print-photo-wrapper" key={idx}>
+                  {photo.isVideo ? (
+                    <video src={photo.src} controls autoPlay loop muted={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <img src={photo.src} alt={`snap-${idx}`} />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="print-footer">
-            <span className="print-brand">SmileStudio</span>
-            {cuteMessage && <span className="print-message">{cuteMessage}</span>}
-            <span className="print-date">
-              {new Date().toLocaleDateString("en-IN", {
-                day: "numeric", month: "short", year: "numeric",
-              })}
-            </span>
+            <div className="print-footer-content">
+              <span className="print-brand">SmileStudio</span>
+              {cuteMessage && <span className="print-message">{cuteMessage}</span>}
+              <span className="print-date">
+                {new Date().toLocaleDateString("en-US", {
+                  day: "2-digit", month: "short", year: "numeric",
+                }).toUpperCase()}
+              </span>
+            </div>
+            <div className="print-barcode"></div>
           </div>
         </div>
       </div>

@@ -305,70 +305,142 @@
 
 /* Base Print Container - This is what gets exported by html2canvas */
 .print-container {
-  background: #fdfdfd; /* Off-white photo paper */
+  background: #fcfcfc; /* High quality matte paper */
   padding: 1.5vw;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,0,0,0.05);
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(0,0,0,0.04);
   display: flex;
   flex-direction: column;
-  gap: 1.5vw;
   position: relative;
-  /* realistic rotation for preview */
   transform: rotateZ(-2deg);
-  transition: transform 0.4s ease;
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 4px; /* subtle soft edge */
 }
-.print-container:hover { transform: rotateZ(0deg) scale(1.02); }
+.print-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.02) 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.print-container:hover { transform: rotateZ(0deg) scale(1.03) translateY(-10px); }
+
+.print-photos-container {
+  background: #fcfcfc;
+}
 
 .print-photos {
   display: flex;
-  gap: 1vw;
+  gap: 1.2vw;
 }
+
 .print-photo-wrapper {
-  background: #000; /* In case aspect ratio doesn't perfectly match */
+  background: #050505; /* Black backing */
   overflow: hidden;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+  position: relative;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 2px;
 }
 .print-photo-wrapper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  /* Add subtle inner shadow vibe / blend mode if wanted, but standard img is best for capture */
 }
 
+/* Premium Footer Styling */
 .print-footer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  color: #333;
-  padding: 0.5vw 1vw 0;
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: 600;
-  letter-spacing: 1px;
+  align-items: flex-end;
+  color: #1a1a1a;
+  padding: 1vw 0.5vw 0;
+  position: relative;
 }
-.print-brand { font-size: 1.2vw; text-transform: uppercase; }
-.print-message { font-size: 1vw; font-style: italic; opacity: 0.8; text-align: center; }
-.print-date { font-size: 0.9vw; opacity: 0.6; }
+
+.print-footer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vw;
+}
+
+.print-brand { 
+  font-family: var(--font-heading);
+  font-size: 1.4vw; 
+  font-weight: 800;
+  text-transform: uppercase; 
+  letter-spacing: -0.02em;
+}
+.print-message { 
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.9vw; 
+  font-style: italic; 
+  opacity: 0.8;
+  font-weight: 600;
+}
+.print-date { 
+  font-family: var(--font-body);
+  font-size: 0.8vw; 
+  opacity: 0.5; 
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* Decorative Barcode using pure CSS */
+.print-barcode {
+  width: 4.5vw;
+  height: 1.8vw;
+  background: repeating-linear-gradient(
+    to right,
+    #1a1a1a,
+    #1a1a1a 2px,
+    transparent 2px,
+    transparent 5px,
+    #1a1a1a 5px,
+    #1a1a1a 6px,
+    transparent 6px,
+    transparent 8px,
+    #1a1a1a 8px,
+    #1a1a1a 12px,
+    transparent 12px,
+    transparent 14px
+  );
+  opacity: 0.85;
+}
 
 /* Different Dynamic Layouts */
-.format-single { max-width: 600px; width: 100%; padding: 20px; gap: 20px; }
+.format-single { max-width: 600px; width: 100%; padding: 25px; gap: 20px; }
 .format-single .print-photos { flex-direction: column; }
 .format-single .print-photo-wrapper { aspect-ratio: 4/3; }
-.format-single .print-brand { font-size: 1rem; }
-.format-single .print-message { font-size: 0.9rem; }
-.format-single .print-date { font-size: 0.8rem; }
+.format-single .print-brand { font-size: 1.4rem; }
+.format-single .print-message { font-size: 1rem; }
+.format-single .print-date { font-size: 0.85rem; }
+.format-single .print-barcode { width: 60px; height: 25px; }
 
-.format-strip-3, .format-strip-4 { max-width: 320px; width: 100%; padding: 15px; gap: 10px; }
+.format-strip-3, .format-strip-4 { max-width: 320px; width: 100%; padding: 20px; gap: 15px; }
 .format-strip-3 .print-photos, .format-strip-4 .print-photos { flex-direction: column; }
 .format-strip-3 .print-photo-wrapper, .format-strip-4 .print-photo-wrapper { aspect-ratio: 4/3; }
-.format-strip-3 .print-brand, .format-strip-4 .print-brand { font-size: 14px; }
-.format-strip-3 .print-message, .format-strip-4 .print-message { font-size: 12px; }
-.format-strip-3 .print-date, .format-strip-4 .print-date { font-size: 10px; }
+.format-strip-3 .print-brand, .format-strip-4 .print-brand { font-size: 1.2rem; }
+.format-strip-3 .print-message, .format-strip-4 .print-message { font-size: 0.85rem; }
+.format-strip-3 .print-date, .format-strip-4 .print-date { font-size: 0.75rem; }
+.format-strip-3 .print-barcode, .format-strip-4 .print-barcode { width: 45px; height: 18px; }
 
-.format-grid-4 { max-width: 600px; width: 100%; padding: 20px; gap: 20px; }
+.format-grid-4 { max-width: 600px; width: 100%; padding: 25px; gap: 20px; }
 .format-grid-4 .print-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .format-grid-4 .print-photo-wrapper { aspect-ratio: 4/3; }
-.format-grid-4 .print-brand { font-size: 1rem; }
-.format-grid-4 .print-message { font-size: 0.9rem; }
-.format-grid-4 .print-date { font-size: 0.8rem; }
+.format-grid-4 .print-brand { font-size: 1.4rem; }
+.format-grid-4 .print-message { font-size: 1rem; }
+.format-grid-4 .print-date { font-size: 0.85rem; }
+.format-grid-4 .print-barcode { width: 60px; height: 25px; }
+
+.format-video { max-width: 800px; width: 100%; padding: 25px; gap: 20px; }
+.format-video .print-photos { flex-direction: column; }
+.format-video .print-photo-wrapper { aspect-ratio: 16/9; }
+.format-video .print-brand { font-size: 1.4rem; }
+.format-video .print-message { font-size: 1rem; }
+.format-video .print-date { font-size: 0.85rem; }
+.format-video .print-barcode { width: 60px; height: 25px; }
 
 /* Result Action Bar */
 .result-actions {
@@ -376,6 +448,21 @@
   gap: 1rem;
   padding: 1.5rem 2rem;
   justify-content: center;
+}
+
+/* Recording Animations */
+.capture-btn.recording {
+  border-color: #ef4444;
+  animation: pulse-border-rec 2s infinite;
+}
+.capture-inner.recording-inner {
+  background: #ef4444;
+  border-radius: 20%;
+}
+@keyframes pulse-border-rec { 
+  0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); } 
+  70% { box-shadow: 0 0 0 20px transparent; } 
+  100% { box-shadow: 0 0 0 0 transparent; } 
 }
 
 /* Responsiveness */
