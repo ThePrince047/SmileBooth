@@ -1,69 +1,40 @@
-# ✨ SmileStudio
+# SmileBooth
 
-A modern, web-based Photo Booth application built with React and Vite. SmileStudio brings the fun of a classic photo booth right to your browser with dynamic layouts, beautiful image filters, and an animated, interactive user experience!
+A browser photo booth built with React, Vite, the Canvas API and MediaRecorder.
 
-## 🌟 Features
+## Local development
 
-- **Virtual Booth Experience:** Enjoy an interactive "insert coin" start and a curtain-reveal animation using Framer Motion.
-- **Dynamic Layouts:** Choose your favorite photo style:
-  - 1 Photo Portrait
-  - 3-Photo Vertical Strip
-  - 4-Photo Vertical Strip
-  - 2x2 Classic Grid
-- **Real-Time Filters:** Apply beautifully crafted CSS filters to your webcam feed (Normal, Vintage, Cyberpunk, B&W, Soft Glow, Film).
-- **Automated Capture:** Smooth countdowns between each shot for a hands-free snapping experience.
-- **Cute Randomized Messages:** Every downloaded photo strip features a uniquely generated cute message at the bottom (e.g., "Capturing the magic! 🪄").
-- **High-Quality Export:** Download your final branded photo strip securely and in high resolution using `html2canvas`.
+Use Node.js 22.12+ or 24. Run these commands inside `vite-project`.
 
-## 🛠️ Tech Stack
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
 
-- **Framework:** React + Vite
-- **Animations:** Framer Motion
-- **Webcam Integration:** `react-webcam`
-- **Image Processing/Export:** `html2canvas`
-- **Styling:** Pure Modern CSS (Glassmorphism, CSS Grid/Flexbox)
+Netlify uses the repository's root `netlify.toml` to publish `vite-project/dist`. Use HTTPS or localhost for camera and microphone access.
 
-## 🚀 Getting Started
+## Taking photos
 
-### Prerequisites
+- Pick Single, 3-strip, 4-strip or Grid. Open the camera or load images from your device. You can combine camera shots with existing photos.
+- Choose a filter and countdown. Cancel a sequence to try again. Use Mirror to change orientation or Flip to request the opposite camera if available.
+- Choose a numbered photo to move, replace, retake, zoom or adjust the crop. Horizontal and vertical adjustments move the crop where there is room. Zoom in for more room.
+- Customize the frame, caption, symbol and optional date. A four-photo set can switch between a strip and a grid without losing edits. Download a JPG or PNG, or share on supported devices.
 
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+## Browser support and privacy
 
-### Installation
+- Photos are held in memory. Refreshing or leaving the page clears the session. Only the theme preference is stored locally. The app serves its own fonts and artwork and does not send media to a server.
+- Uploads accept up to 25 MB per image in JPEG, PNG, WebP, AVIF and GIF formats supported by the browser. Animated images become stills.
+- Filters require Canvas 2D filter support. Recording needs MediaRecorder and canvas stream capture. Clips stop automatically after 60 seconds. The browser selects WebM or MP4. The microphone starts off.
+- Use the browser's file share dialog where available. A download is always available for a complete print or recording.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/ThePrince047/smilestudio.git
-   ```
+## Manual checks
 
-2. **Navigate to the project directory:**
-   ```bash
-   cd smilestudio
-   ```
+1. Confirm no camera prompt on arrival, theme persistence after reload and a usable interface at narrow and short window sizes.
+2. Deny permission and try importing a file instead. Check a partial strip, complete it, then replace one image.
+3. Allow the camera, cancel a countdown, capture a strip, retake one slot, and check other shots and the caption stay intact.
+4. Adjust crops, switch Grid to 4-strip and back, and compare the saved JPG and PNG with the preview.
+5. Record a short clip with sound enabled, stop and play it, then download it. Verify the browser releases the camera after capture.
 
-3. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser:**
-   Navigate to `http://localhost:5173` to see SmileStudio in action!
-
-## 📂 Project Structure
-
-- `src/components/PhotoBooth.jsx`: Handles the initial entry animations (curtain and coin slot).
-- `src/components/PhotoStudio.jsx`: The core engine for webcam control, filter application, layouts, and exporting.
-- `src/components/*.css`: The stylesheets focusing on sleek animations and responsive, print-like layout properties.
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](../../issues).
-
-## 📝 License
-
-This project is open source and available under the [MIT License](LICENSE).
