@@ -2,9 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photobooth App</title>
+    <title>SmileBooth — Your online photo booth</title>
+    <meta
+      name="description"
+      content="Make custom photo strips, grids and short videos with your camera or photos. Pick filters and frames, then download your creation directly on your device."
+    />
+    <script>
+      try {
+        if (localStorage.getItem('smile-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

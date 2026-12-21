@@ -10,11 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "framer-motion": "^12.23.0",
-    "html2canvas": "^1.4.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-webcam": "^7.2.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.29.0",
